@@ -9,6 +9,7 @@
             <SUBMENU id="FCKUSTOM_EXTERNAL_PAYMENTS" cl="KustomExternalPayments" />
             <SUBMENU id="FCKUSTOM_EXTRA_MERCHANT_DATA" cl="KustomEmdAdmin" />
             <SUBMENU id="FCKUSTOM_SHIPPING_SETTINGS" cl="KustomShipping" />
+            <SUBMENU id="FCKUSTOM_ON_SITE_MESSAGING" cl="KustomOnSiteMessaging" />
         </MAINMENU>
         <MAINMENU id="mxorders">
             <SUBMENU id="mxdisplayorders" cl="admin_order" list="order_list">

@@ -24,6 +24,30 @@ class KustomViewConfig extends KustomViewConfig_parent
 
     protected $fckustomButton;
 
+    public function getKustomElementsConfig($page)
+    {
+        if (!in_array($page, ['Product', 'Basket'], true)) {
+            return [];
+        }
+
+        $snippet = KustomUtils::getShopConfVar('sKustomElementsSnippet');
+        $locale = trim(KustomUtils::getShopConfVar('sKustomElementsLocale'));
+        if (!$snippet || !preg_match('/^[a-z]{2}-[A-Z]{2}$/', $locale)) {
+            return [];
+        }
+
+        return [
+            'snippet' => $snippet,
+            'locale' => $locale,
+            'payment' => KustomUtils::getShopConfVar('blKustomPaymentDisplay' . $page),
+            'paymentInclude' => KustomUtils::getShopConfVar('sKustomPaymentDisplayInclude'),
+            'paymentExclude' => KustomUtils::getShopConfVar('sKustomPaymentDisplayExclude'),
+            'delivery' => KustomUtils::getShopConfVar('blKustomDeliveryDisplay' . $page),
+            'deliveryInclude' => KustomUtils::getShopConfVar('sKustomDeliveryDisplayInclude'),
+            'deliveryExclude' => KustomUtils::getShopConfVar('sKustomDeliveryDisplayExclude'),
+        ];
+    }
+
     public function isActiveControllerKustomExpress()
     {
         return strcasecmp($this->getActiveClassName(), self::CONTROLLER_CLASSNAME_KUSTOM_EXPRESS) === 0;

@@ -18,6 +18,7 @@ use Fatchip\FcKustom\Controller\Admin\KustomOrderList;
 use Fatchip\FcKustom\Controller\Admin\KustomOrderMain;
 use Fatchip\FcKustom\Controller\Admin\KustomOrderOverview;
 use Fatchip\FcKustom\Controller\Admin\KustomOrders;
+use Fatchip\FcKustom\Controller\Admin\KustomOnSiteMessaging;
 use Fatchip\FcKustom\Controller\Admin\KustomPaymentMain;
 use Fatchip\FcKustom\Controller\Admin\KustomShipping;
 use Fatchip\FcKustom\Controller\Admin\KustomStart;
@@ -97,6 +98,7 @@ $aModule = array(
         'KustomEmdAdmin'                => KustomEmdAdmin::class,
         'KustomOrders'                  => KustomOrders::class,
         'KustomShipping'                => KustomShipping::class,
+        'KustomOnSiteMessaging'         => KustomOnSiteMessaging::class,
         // controllers
         'KustomExpress'                 => KustomExpressController::class,
         'KustomAjax'                    => KustomAjaxController::class,
@@ -149,6 +151,16 @@ $aModule = array(
         ['name' => 'sKustomDefaultCountry', 'type' => 'str', 'value' => 'DE'],
         ['name' => 'sKustomStripPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomMessagingScript', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomElementsSnippet', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomElementsLocale', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomPaymentDisplayInclude', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomPaymentDisplayExclude', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomDeliveryDisplayInclude', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomDeliveryDisplayExclude', 'type' => 'str', 'value' => ''],
+        ['name' => 'blKustomPaymentDisplayProduct', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomPaymentDisplayBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomDeliveryDisplayProduct', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomDeliveryDisplayBasket', 'type' => 'bool', 'value' => false],
         ['name' => 'sKustomBannerPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'kp_order_id', 'type' => 'str', 'value' => ''],
         ['name' => 'aarrKustomCreds', 'type' => 'aarr', 'value' => []],

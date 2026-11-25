@@ -236,3 +236,9 @@ button.nextStep {
 .half-width button.nextStep {
     margin-bottom: 10px;
 }
+
+.kustom-elements {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
