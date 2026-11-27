@@ -497,6 +497,29 @@ class KustomBasket extends KustomBasket_parent
 
 
     /**
+     * Uses the shipping fee calculated by Kustom (Shipping Assistant) for Express checkout orders,
+     * so the shop order matches the amount authorised in the wallet.
+     *
+     * @return Price
+     */
+    protected function calcDeliveryCost()
+    {
+        $session = Registry::getSession();
+        $expressShipping = $session->getVariable('kustom_express_shipping');
+        if (is_array($expressShipping)
+            && ($expressShipping['order_id'] ?? null) === $session->getVariable('kustom_checkout_order_id')
+        ) {
+            $oPrice = oxNew(Price::class);
+            $oPrice->setBruttoPriceMode();
+            $oPrice->setPrice($expressShipping['amount'] / 100, $expressShipping['tax_rate'] / 100);
+
+            return $oPrice;
+        }
+
+        return parent::calcDeliveryCost();
+    }
+
+    /**
      * Original OXID method calcDeliveryCost
      * @throws \OxidEsales\Eshop\Core\Exception\SystemComponentException
      */

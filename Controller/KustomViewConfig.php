@@ -24,6 +24,26 @@ class KustomViewConfig extends KustomViewConfig_parent
 
     protected $fckustomButton;
 
+    /**
+     * Locale for Kustom Elements, built from the language the customer is browsing in
+     * and the current purchase country (e.g. de-DE).
+     *
+     * @return string
+     */
+    public function getKustomElementsLocale()
+    {
+        $locale = (string) oxNew(\Fatchip\FcKustom\Core\KustomConsts::class)->getLocale();
+        $lang = strtolower((string) Registry::getLang()->getLanguageAbbr());
+        $parts = explode('-', $locale, 2);
+        $country = strtoupper(isset($parts[1]) ? $parts[1] : '');
+        if (preg_match('/^[a-z]{2}$/', $lang) && preg_match('/^[A-Z]{2}$/', $country)) {
+            return $lang . '-' . $country;
+        }
+        $locale = strtolower($parts[0]) . '-' . $country;
+
+        return preg_match('/^[a-z]{2}-[A-Z]{2}$/', $locale) ? $locale : '';
+    }
+
     public function getKustomElementsConfig($page)
     {
         if (!in_array($page, ['Product', 'Basket'], true)) {
@@ -31,8 +51,8 @@ class KustomViewConfig extends KustomViewConfig_parent
         }
 
         $snippet = KustomUtils::getShopConfVar('sKustomElementsSnippet');
-        $locale = trim(KustomUtils::getShopConfVar('sKustomElementsLocale'));
-        if (!$snippet || !preg_match('/^[a-z]{2}-[A-Z]{2}$/', $locale)) {
+        $locale = $this->getKustomElementsLocale();
+        if (!$snippet || !$locale) {
             return [];
         }
 
@@ -45,6 +65,61 @@ class KustomViewConfig extends KustomViewConfig_parent
             'delivery' => KustomUtils::getShopConfVar('blKustomDeliveryDisplay' . $page),
             'deliveryInclude' => KustomUtils::getShopConfVar('sKustomDeliveryDisplayInclude'),
             'deliveryExclude' => KustomUtils::getShopConfVar('sKustomDeliveryDisplayExclude'),
+        ];
+    }
+
+    public function getKustomExpressConfig($page)
+    {
+        if (!in_array($page, ['Product', 'Basket', 'MiniBasket'], true)
+            || !KustomUtils::getShopConfVar('blKustomExpressCheckout' . $page)) {
+            return [];
+        }
+
+        $snippet = KustomUtils::getShopConfVar('sKustomElementsSnippet');
+        $locale = $this->getKustomElementsLocale();
+        if (!$snippet || !$locale) {
+            return [];
+        }
+
+        $orderLines = [];
+        $productId = '';
+        if ($page === 'Product') {
+            $product = Registry::getConfig()->getActiveView()->getProduct();
+            if ($product && $product->isBuyable()) {
+                $productId = $product->getId();
+                $price = $product->getPrice();
+                $orderLines[] = [
+                    'name' => (string) $product->oxarticles__oxtitle->value,
+                    'type' => 'physical',
+                    'totalAmount' => (int) round($price->getBruttoPrice() * 100),
+                    'taxAmount' => (int) round($price->getVatValue() * 100),
+                    'productUrl' => $product->getLink(),
+                ];
+            }
+        } else {
+            $basket = Registry::getSession()->getBasket();
+            foreach ($basket->getContents() as $item) {
+                $price = $item->getPrice();
+                $orderLines[] = [
+                    'name' => (string) $item->getTitle(),
+                    'type' => 'physical',
+                    'totalAmount' => (int) round($price->getBruttoPrice() * 100),
+                    'taxAmount' => (int) round($price->getVatValue() * 100),
+                    'productUrl' => $item->getLink(),
+                ];
+            }
+        }
+        if (!$orderLines) {
+            return [];
+        }
+
+        return [
+            'locale' => $locale,
+            'currency' => strtolower(Registry::getConfig()->getActShopCurrencyObject()->name),
+            'orderLines' => $orderLines,
+            'productId' => $productId,
+            'createOrderUrl' => preg_replace('/(&amp;|&)+$/', '', \OxidEsales\Eshop\Core\Registry::getConfig()->getShopSecureHomeUrl()) . '&cl=KustomExpressButtons&fnc=createOrder',
+            'stoken' => \OxidEsales\Eshop\Core\Registry::getSession()->getSessionChallengeToken(),
         ];
     }
 

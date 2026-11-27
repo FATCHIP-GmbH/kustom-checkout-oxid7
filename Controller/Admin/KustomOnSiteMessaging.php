@@ -67,15 +67,6 @@ class KustomOnSiteMessaging extends KustomBaseConfig
             $settings['sKustomDeliveryDisplayExclude'] = implode(',', array_intersect(self::DELIVERY_METHODS, $settings['sKustomDeliveryDisplayExclude']));
         }
 
-        if (isset($settings['sKustomElementsLocale']) && is_string($settings['sKustomElementsLocale'])) {
-            $locale = trim($settings['sKustomElementsLocale']);
-            $dashPos = strpos($locale, '-');
-            if ($dashPos !== false) {
-                $locale = substr($locale, 0, $dashPos + 1) . strtoupper(substr($locale, $dashPos + 1));
-            }
-            $settings['sKustomElementsLocale'] = $locale;
-        }
-
         $this->setParameter('confstrs', $settings);
     }
 }

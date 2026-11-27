@@ -5,6 +5,7 @@ use Fatchip\FcKustom\Core\KustomConsts;
 use Fatchip\FcKustom\Model\KustomPayment;
 use OxidSolutionCatalysts\PayPal\Controller\ProxyController;
 use Fatchip\FcKustom\Controller\KustomDeviceEligibilityController;
+use Fatchip\FcKustom\Controller\KustomExpressButtonsController;
 use Fatchip\FcKustom\Component\KustomBasketComponent;
 use Fatchip\FcKustom\Component\KustomUserComponent;
 use Fatchip\FcKustom\Controller\Admin\KustomConfiguration;
@@ -107,6 +108,7 @@ $aModule = array(
         'KustomValidate'                => KustomValidationController::class,
         'KustomAuthCallbackEndpoint'    => KustomAuthCallbackEndpoint::class,
         'KustomDeviceEligibility'       => KustomDeviceEligibilityController::class,
+        'KustomExpressButtons'          => KustomExpressButtonsController::class,
     ),
     'extend'      => array(
         // models
@@ -152,7 +154,6 @@ $aModule = array(
         ['name' => 'sKustomStripPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomMessagingScript', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomElementsSnippet', 'type' => 'str', 'value' => ''],
-        ['name' => 'sKustomElementsLocale', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomPaymentDisplayInclude', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomPaymentDisplayExclude', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomDeliveryDisplayInclude', 'type' => 'str', 'value' => ''],
@@ -161,6 +162,10 @@ $aModule = array(
         ['name' => 'blKustomPaymentDisplayBasket', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomDeliveryDisplayProduct', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomDeliveryDisplayBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutProduct', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutMiniBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressRequireValidateCallback', 'type' => 'bool', 'value' => true],
         ['name' => 'sKustomBannerPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'kp_order_id', 'type' => 'str', 'value' => ''],
         ['name' => 'aarrKustomCreds', 'type' => 'aarr', 'value' => []],

@@ -242,3 +242,10 @@ button.nextStep {
     flex-direction: column;
     gap: 0.5rem;
 }
+.kustom-express {
+    margin-top: 0.5rem;
+}
+
+.kustom-elements-basket {
+    margin-top: 0.5rem;
+}

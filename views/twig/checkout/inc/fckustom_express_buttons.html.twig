@@ -1,0 +1,46 @@
+{% set express = oViewConf.getKustomExpressConfig(page) %}
+{% if express %}
+    {% set expressId = 'kustom-express-' ~ page|lower %}
+    {{ style({ include: oViewConf.getModuleUrl('fckustom', 'out/src/css/fckustom_style.css') }) }}
+    <div class="kustom-express">
+        <kustom-express-buttons id="{{ expressId }}" locale="{{ express.locale|e('html_attr') }}"></kustom-express-buttons>
+    </div>
+    <script type="text/javascript">
+        if (window.kustomElements) {
+            window.kustomElements('express.initialize', '#{{ expressId }}', {
+                currency: {{ express.currency|json_encode|raw }},
+                shippingAddressRequired: true,
+                orderLines: {{ express.orderLines|json_encode|raw }},
+                createOrder: function (resolve, reject) {
+                    var body = new URLSearchParams();
+                    body.append('page', {{ page|json_encode|raw }});
+                    body.append('stoken', {{ express.stoken|json_encode|raw }});
+                    {% if express.productId %}
+                    body.append('anid', {{ express.productId|json_encode|raw }});
+                    body.append('am', '1');
+                    {% endif %}
+                    fetch({{ express.createOrderUrl|json_encode|raw }}, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        body: body
+                    })
+                        .then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+                        .then(function (order) { resolve({ orderId: order.order_id }); })
+                        .catch(reject);
+                },
+                onConfirm: function (result) {
+                    window.location.href = result.redirectUrl;
+                },
+                onError: function (error) {
+                    if (error.code === 'NO_EXPRESS_METHODS') {
+                        var el = document.getElementById('{{ expressId }}');
+                        if (el && el.parentNode) {
+                            el.parentNode.style.display = 'none';
+                        }
+                    }
+                    console.error(error.code, error.message);
+                }
+            });
+        }
+    </script>
+{% endif %}
