@@ -15,6 +15,7 @@
                     var body = new URLSearchParams();
                     body.append('page', {{ page|json_encode|raw }});
                     body.append('stoken', {{ express.stoken|json_encode|raw }});
+                    body.append('force_sid', {{ express.sid|json_encode|raw }});
                     {% if express.productId %}
                     body.append('anid', {{ express.productId|json_encode|raw }});
                     body.append('am', '1');

@@ -20,6 +20,7 @@ use Fatchip\FcKustom\Controller\Admin\KustomOrderMain;
 use Fatchip\FcKustom\Controller\Admin\KustomOrderOverview;
 use Fatchip\FcKustom\Controller\Admin\KustomOrders;
 use Fatchip\FcKustom\Controller\Admin\KustomOnSiteMessaging;
+use Fatchip\FcKustom\Controller\Admin\KustomExpressCheckout;
 use Fatchip\FcKustom\Controller\Admin\KustomPaymentMain;
 use Fatchip\FcKustom\Controller\Admin\KustomShipping;
 use Fatchip\FcKustom\Controller\Admin\KustomStart;
@@ -100,6 +101,7 @@ $aModule = array(
         'KustomOrders'                  => KustomOrders::class,
         'KustomShipping'                => KustomShipping::class,
         'KustomOnSiteMessaging'         => KustomOnSiteMessaging::class,
+        'KustomExpressCheckout'         => KustomExpressCheckout::class,
         // controllers
         'KustomExpress'                 => KustomExpressController::class,
         'KustomAjax'                    => KustomAjaxController::class,

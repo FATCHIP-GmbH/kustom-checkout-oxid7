@@ -113,14 +113,44 @@ class KustomViewConfig extends KustomViewConfig_parent
             return [];
         }
 
+        // A first visit to a product page has no session yet, so the token would not survive until createOrder.
+        $oSession = Registry::getSession();
+        if (!$oSession->isSessionStarted()) {
+            // Without a sid_key cookie OXID refuses to start a session (and send the sid cookie) on a plain page view.
+            $oSession->setForceNewSession();
+            $oSession->start();
+        }
+
         return [
             'locale' => $locale,
             'currency' => strtolower(Registry::getConfig()->getActShopCurrencyObject()->name),
             'orderLines' => $orderLines,
             'productId' => $productId,
-            'createOrderUrl' => preg_replace('/(&amp;|&)+$/', '', \OxidEsales\Eshop\Core\Registry::getConfig()->getShopSecureHomeUrl()) . '&cl=KustomExpressButtons&fnc=createOrder',
+            // Relative to the current host, so the request is same-origin and the browser sends the session cookies.
+            'createOrderUrl' => $this->getKustomRelativeUrl(
+                preg_replace('/(&amp;|&)+$/', '', \OxidEsales\Eshop\Core\Registry::getConfig()->getShopSecureHomeUrl()) . '&cl=KustomExpressButtons&fnc=createOrder'
+            ),
             'stoken' => \OxidEsales\Eshop\Core\Registry::getSession()->getSessionChallengeToken(),
+            // The session cookie is not always sent with the createOrder request, so pass the session ID explicitly.
+            'sid' => $oSession->getId(),
         ];
+    }
+
+    /**
+     * Strips scheme and host from an absolute shop URL, keeping path and query.
+     *
+     * @param string $url
+     * @return string
+     */
+    protected function getKustomRelativeUrl($url)
+    {
+        $parts = parse_url($url);
+        $relative = $parts['path'] ?? '/';
+        if (isset($parts['query'])) {
+            $relative .= '?' . $parts['query'];
+        }
+
+        return $relative;
     }
 
     public function isActiveControllerKustomExpress()

@@ -80,26 +80,16 @@ class KustomExpressButtonsController extends FrontendController
             if (!empty($aOrderData['purchase_country'])) {
                 $aOrderData['shipping_countries'] = [strtoupper($aOrderData['purchase_country'])];
             }
-            // A wallet sheet cannot collect a date of birth. Requiring the validation callback is an
-            // admin setting, because Kustom must be able to reach the shop for it.
+            // A wallet sheet cannot collect a date of birth.
             $aOrderData['options']['date_of_birth_mandatory'] = false;
+            // Requiring the validation callback is an admin setting, because Kustom must be able to reach the shop for it.
             $aOrderData['options']['require_validate_callback_success'] = (bool) Registry::getConfig()->getConfigParam('blKustomExpressRequireValidateCallback');
-            // Further fields the wallet sheet cannot fulfil: checkboxes to tick, a mandatory phone,
-            // external payment methods and prefilled
-            // (placeholder) customer data that would override the address picked in the wallet.
-            $aOrderData['options']['phone_mandatory'] = false;
-            unset(
-                $aOrderData['options']['additional_checkbox'],
-                $aOrderData['options']['additional_checkboxes'],
-                $aOrderData['external_payment_methods'],
-                $aOrderData['external_checkouts'],
-                $aOrderData['billing_address'],
-                $aOrderData['shipping_address'],
-                $aOrderData['customer']
-            );
             if (!$aOrderData['options']['require_validate_callback_success']) {
                 unset($aOrderData['merchant_urls']['validation']);
             }
+            // Return to prepareOrder (prepares user/basket and shows the order summary) instead of placing the order directly.
+            $aOrderData['merchant_urls']['confirmation'] = preg_replace('/(&amp;|&)+$/', '', Registry::getConfig()->getShopSecureHomeUrl())
+                . '&cl=KustomExpressButtons&fnc=prepareOrder&order_id={checkout.order.id}';
 
             $aOrder = KustomCheckoutClient::getInstance($oSession->getVariable('sCountryISO'))
                 ->initOrder($oKustomOrder)
@@ -120,11 +110,10 @@ class KustomExpressButtonsController extends FrontendController
     /**
      * Return point (confirmation URL) after the customer confirmed the payment in the Express wallet.
      * Loads the completed Kustom order, creates/updates the shop user from the Kustom customer data,
-     * stores the shipping chosen in the wallet and places the shop order immediately via the
-     * module's Kustom Checkout order execution (which skips already existing orders and
-     * redirects to the thank you page).
+     * stores the shipping chosen in the wallet and sends the customer to the order summary page,
+     * where the order button places the shop order via the module's Kustom Checkout order execution.
      */
-    public function finalizeOrder()
+    public function prepareOrder()
     {
         $oSession = Registry::getSession();
         $oConfig = Registry::getConfig();
@@ -167,13 +156,10 @@ class KustomExpressButtonsController extends FrontendController
             return $oUtils->redirect($oConfig->getShopSecureHomeUrl() . 'cl=basket', false, 302);
         }
 
-        return $oUtils->redirect(
-            $oConfig->getShopSecureHomeUrl() . 'cl=order&fnc=execute'
-            . '&kustom_order_id=' . rawurlencode($orderId)
-            . '&stoken=' . rawurlencode($oSession->getSessionChallengeToken()),
-            false,
-            302
-        );
+        // The customer places the order on the order summary page; the order button sends the Kustom order ID.
+        $oSession->setVariable('kustom_express_review', $orderId);
+
+        return $oUtils->redirect($oConfig->getShopSecureHomeUrl() . 'cl=order', false, 302);
     }
 
     /**
@@ -258,6 +244,8 @@ class KustomExpressButtonsController extends FrontendController
 
         $isNew = !$oUser->isLoaded();
         $oUser->save();
+        // Reload so all user fields are initialised; order creation clones every bill address field.
+        $oUser->load($oUser->getId());
         if ($isNew) {
             $oUser->addToGroup('oxidnewcustomer');
         }

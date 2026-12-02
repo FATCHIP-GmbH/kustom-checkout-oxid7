@@ -912,7 +912,7 @@ class KustomOrderController extends KustomOrderController_parent
      */
     public function render()
     {
-        if (Registry::getSession()->getVariable('paymentid') === "kustom_checkout") {
+        if (Registry::getSession()->getVariable('paymentid') === "kustom_checkout" && !$this->getKustomExpressReviewOrderId()) {
             Registry::getSession()->deleteVariable('paymentid');
             Registry::getUtils()->redirect(
                 Registry::getConfig()->getShopSecureHomeUrl() . "cl=basket", false
@@ -929,6 +929,19 @@ class KustomOrderController extends KustomOrderController_parent
         }
 
         return $template;
+    }
+
+    /**
+     * Kustom order ID of an authorised Express checkout order that waits for the customer's final review.
+     *
+     * @return string|null
+     */
+    public function getKustomExpressReviewOrderId()
+    {
+        $oSession = Registry::getSession();
+        $orderId = $oSession->getVariable('kustom_express_review');
+
+        return $orderId && $orderId === $oSession->getVariable('kustom_checkout_order_id') ? $orderId : null;
     }
 
     /**

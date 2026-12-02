@@ -3,6 +3,21 @@
 {% block checkout_order_next_step_bottom %}
     {{ parent() }}
 
+    {% if oView.getKustomExpressReviewOrderId() %}
+        <script>
+            ['orderConfirmAgbBottom', 'orderConfirmAgbTop'].forEach(function (formId) {
+                var form = document.getElementById(formId);
+                if (form) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'kustom_order_id';
+                    input.value = {{ oView.getKustomExpressReviewOrderId()|json_encode|raw }};
+                    form.appendChild(input);
+                }
+            });
+        </script>
+    {% endif %}
+
     {% if payment.oxpayments__oxid.value != 'bestitamazon' %}
         <script type="javascript/text">
             if(typeof amazon !== 'undefined')
