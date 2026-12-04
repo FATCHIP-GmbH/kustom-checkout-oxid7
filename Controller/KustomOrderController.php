@@ -230,7 +230,7 @@ class KustomOrderController extends KustomOrderController_parent
         $paymentId   = $oBasket->getPaymentId();
         $sCountryISO = Registry::getSession()->getVariable('sCountryISO');
 
-        if (!($paymentId === 'kustom_checkout' || $this->isKustomExternalPaymentMethod($paymentId, $sCountryISO))) {
+        if (!(KustomPaymentHelper::isKustomPayment($paymentId) || $this->isKustomExternalPaymentMethod($paymentId, $sCountryISO))) {
             return false;
         }
 
@@ -540,7 +540,7 @@ class KustomOrderController extends KustomOrderController_parent
                 $oEmail->sendForgotPwdEmail($this->_oUser->oxuser__oxusername->value);
             }
 
-            Registry::getSession()->setVariable('paymentid', 'kustom_checkout');
+            Registry::getSession()->setVariable('paymentid', $oBasket->getPaymentId() ?: 'kustom_checkout');
         }
 
         return $iSuccess;
@@ -912,7 +912,7 @@ class KustomOrderController extends KustomOrderController_parent
      */
     public function render()
     {
-        if (Registry::getSession()->getVariable('paymentid') === "kustom_checkout" && !$this->getKustomExpressReviewOrderId()) {
+        if (KustomPaymentHelper::isKustomPayment(Registry::getSession()->getVariable('paymentid')) && !$this->getKustomExpressReviewOrderId()) {
             Registry::getSession()->deleteVariable('paymentid');
             Registry::getUtils()->redirect(
                 Registry::getConfig()->getShopSecureHomeUrl() . "cl=basket", false

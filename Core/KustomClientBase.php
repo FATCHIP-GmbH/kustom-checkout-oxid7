@@ -43,9 +43,9 @@ abstract class KustomClientBase extends Base
 
     /**
      * @param null $sCountryISO
-     * @return KustomClientBase
+     * @return self
      */
-    static function getInstance($sCountryISO = null)
+    static function getInstance($sCountryISO = null): self
     {
         $calledClass = get_called_class();
         if (static::$instance === null || !static::$instance instanceof $calledClass) {

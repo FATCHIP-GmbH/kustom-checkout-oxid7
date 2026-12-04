@@ -167,7 +167,6 @@ $aModule = array(
         ['name' => 'blKustomExpressCheckoutProduct', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomExpressCheckoutBasket', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomExpressCheckoutMiniBasket', 'type' => 'bool', 'value' => false],
-        ['name' => 'blKustomExpressRequireValidateCallback', 'type' => 'bool', 'value' => true],
         ['name' => 'sKustomBannerPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'kp_order_id', 'type' => 'str', 'value' => ''],
         ['name' => 'aarrKustomCreds', 'type' => 'aarr', 'value' => []],

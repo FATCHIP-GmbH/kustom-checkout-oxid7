@@ -5,6 +5,7 @@ namespace Fatchip\FcKustom\Controller;
 
 use Fatchip\FcKustom\Core\KustomCheckoutClient;
 use Fatchip\FcKustom\Core\KustomOrder;
+use Fatchip\FcKustom\Core\KustomExpressCreateOrderRequestFactory;
 use Fatchip\FcKustom\Core\KustomFormatter;
 use Fatchip\FcKustom\Core\KustomUtils;
 use Fatchip\FcKustom\Model\KustomPaymentHelper;
@@ -66,34 +67,18 @@ class KustomExpressButtonsController extends FrontendController
             }
 
             $oUser = $this->resolveUser();
-            $oBasket->setBasketUser($oUser);
+            if ($oUser) {
+                $oBasket->setBasketUser($oUser);
+            }
 
-            /** @var KustomOrder $oKustomOrder */
-            $oKustomOrder = oxNew(KustomOrder::class, $oBasket, $oUser);
+            $oRequestFactory = oxNew(KustomExpressCreateOrderRequestFactory::class);
+            $aOrderData = $oRequestFactory->create($oBasket, $oUser);
 
             // Express orders are always created fresh instead of updating an embedded checkout order.
             $oSession->deleteVariable('kustom_checkout_order_id');
 
-            // The wallet does not report address changes to the shop, so the order (tax, shipping)
-            // is only valid for the purchase country it was created for.
-            $aOrderData = $oKustomOrder->getOrderData();
-            if (!empty($aOrderData['purchase_country'])) {
-                $aOrderData['shipping_countries'] = [strtoupper($aOrderData['purchase_country'])];
-            }
-            // A wallet sheet cannot collect a date of birth.
-            $aOrderData['options']['date_of_birth_mandatory'] = false;
-            // Requiring the validation callback is an admin setting, because Kustom must be able to reach the shop for it.
-            $aOrderData['options']['require_validate_callback_success'] = (bool) Registry::getConfig()->getConfigParam('blKustomExpressRequireValidateCallback');
-            if (!$aOrderData['options']['require_validate_callback_success']) {
-                unset($aOrderData['merchant_urls']['validation']);
-            }
-            // Return to prepareOrder (prepares user/basket and shows the order summary) instead of placing the order directly.
-            $aOrderData['merchant_urls']['confirmation'] = preg_replace('/(&amp;|&)+$/', '', Registry::getConfig()->getShopSecureHomeUrl())
-                . '&cl=KustomExpressButtons&fnc=prepareOrder&order_id={checkout.order.id}';
-
             $aOrder = KustomCheckoutClient::getInstance($oSession->getVariable('sCountryISO'))
-                ->initOrder($oKustomOrder)
-                ->createOrUpdateOrder(json_encode($aOrderData));
+                ->createOrder(json_encode($aOrderData));
 
             if (empty($aOrder['order_id'])) {
                 return $this->sendJson(502, ['error' => 'ORDER_NOT_CREATED']);
@@ -139,7 +124,7 @@ class KustomExpressButtonsController extends FrontendController
             $oUser = $this->createUserFromOrder($aOrder);
 
             $oSession->setVariable('kustom_checkout_order_id', $orderId);
-            $oSession->setVariable('paymentid', KustomPaymentHelper::KUSTOM_PAYMENT_CHECKOUT_ID);
+            $oSession->setVariable('paymentid', KustomPaymentHelper::KUSTOM_PAYMENT_EXPRESS_ID);
             if (!empty($aOrder['billing_address']['country'])) {
                 $oSession->setVariable('sCountryISO', strtoupper($aOrder['billing_address']['country']));
             }
@@ -148,7 +133,7 @@ class KustomExpressButtonsController extends FrontendController
 
             $oBasket = $oSession->getBasket();
             $oBasket->setBasketUser($oUser);
-            $oBasket->setPayment(KustomPaymentHelper::KUSTOM_PAYMENT_CHECKOUT_ID);
+            $oBasket->setPayment(KustomPaymentHelper::KUSTOM_PAYMENT_EXPRESS_ID);
             $oBasket->onUpdate();
         } catch (\Exception $oEx) {
             KustomUtils::logException($oEx);
@@ -264,20 +249,16 @@ class KustomExpressButtonsController extends FrontendController
     }
 
     /**
-     * @return User|KustomUser
+     * Returns the logged in user, or null if no user is logged in.
+     *
+     * @return User|KustomUser|null
      */
     protected function resolveUser()
     {
         /** @var KustomUser|User $oUser */
         $oUser = $this->getUser();
 
-        if ($oUser && !empty($oUser->oxuser__oxpassword->value)) {
-            $oUser->checkUserType();
-
-            return $oUser;
-        }
-
-        return KustomUtils::getFakeUser(Registry::getSession()->getVariable('kustom_checkout_user_email'));
+        return $oUser && $oUser->isLoaded() ? $oUser : null;
     }
 
     /**

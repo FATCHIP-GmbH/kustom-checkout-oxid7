@@ -12,6 +12,7 @@
                 shippingAddressRequired: true,
                 orderLines: {{ express.orderLines|json_encode|raw }},
                 createOrder: function (resolve, reject) {
+                    debugger;
                     var body = new URLSearchParams();
                     body.append('page', {{ page|json_encode|raw }});
                     body.append('stoken', {{ express.stoken|json_encode|raw }});

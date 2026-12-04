@@ -78,26 +78,6 @@
                     </tr>
 
                     <tr class="bg-grey">
-                        <td><label for="blKustomExpressRequireValidateCallback">{{ translate({ ident: "FCKUSTOM_OSM_EXPRESS_VALIDATE_CALLBACK" }) }}</label></td>
-                        <td>
-                            <div class="input w356">
-                                <div class="display">
-                                    <label class="label toggle kco" for="blKustomExpressRequireValidateCallback">
-                                        <input type="hidden" name="confbools[blKustomExpressRequireValidateCallback]" value="0">
-                                        <input type="checkbox" id="blKustomExpressRequireValidateCallback" name="confbools[blKustomExpressRequireValidateCallback]" value="1" {% if confbools.blKustomExpressRequireValidateCallback|default(false) %}checked{% endif %} {{ readonly }}>
-                                        <div class="toggle-control"></div>
-                                    </label>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="kl-tooltip" title="{{ translate({ ident: "FCKUSTOM_OSM_EXPRESS_VALIDATE_CALLBACK_TOOLTIP" }) }}">
-                                <i class="fa fa-question fa-lg" aria-hidden="true"></i>
-                            </span>
-                        </td>
-                    </tr>
-
-                    <tr>
                         <td class="center" colspan="3">
                             <input type="submit" name="save" class="btn-save" id="form-save-button" value="{{ translate({ ident: "GENERAL_SAVE" }) }}" {{ readonly }}>
                         </td>

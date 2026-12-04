@@ -28,7 +28,7 @@ class KustomBasketController extends KustomBasketController_parent
         $oSession = oxRegistry::getSession();
         $oBasket = $oSession->getBasket();
         $kustomInvalid = oxRegistry::get(Request::class)->getRequestEscapedParameter('kustomInvalid');
-        if($oBasket->getPaymentId() === 'kustom_checkout' && $kustomInvalid){
+        if(\Fatchip\FcKustom\Model\KustomPaymentHelper::isKustomPayment($oBasket->getPaymentId()) && $kustomInvalid){
             $this->displayKustomValidationErrors();
         }
 
