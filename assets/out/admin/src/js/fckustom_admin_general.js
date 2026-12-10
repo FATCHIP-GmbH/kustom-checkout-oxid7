@@ -173,6 +173,14 @@ multiLangForm.onInit({
                          dataPath: 'cl=KustomGeneral'
                      });
 
+var multiLangUrlForm = Object.create(MultiLangWidget);
+multiLangUrlForm.onInit({
+                            langSelectorId: 'langSelector2',
+                            formCssSelector: 'form#myedit',
+                            inputsCssSelector: '.m-lang',
+                            dataPath: 'cl=KustomGeneral'
+                        });
+
 var modeSelector = new Selector2({
                                      id: 'modeSelector',
                                      fromOptions: false
