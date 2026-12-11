@@ -13,7 +13,7 @@
 
 <div class="{{ box|default('box') }}" style="{% if not box and not bottom_buttons %}height: 100%;{% endif %}">
     <div class="main-container">
-        {% include "@fckustom/admin/fckustom_header.html.twig" with {title: "FCKUSTOM_ON_SITE_MESSAGING"|translate, desc: "FCKUSTOM_OSM_DESC"|translate} %}
+        {% include "@fckustom/admin/fckustom_header.html.twig" with {title: "FCKUSTOM_OSM_TITLE"|translate, desc: "FCKUSTOM_OSM_DESC"|translate} %}
         <hr>
         {% set elementsPortalUrl = confbools.blIsKustomTestMode|default(false) ? 'https://portal.playground.kustom.co/apps/elements' : 'https://portal.kustom.co/apps/elements' %}
         <p>{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_BEFORE" }) }} <a class="cl-ku" href="{{ elementsPortalUrl }}" target="_blank" rel="noopener noreferrer">{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_LINK" }) }}</a> {{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_AFTER" }) }}</p>
@@ -29,14 +29,8 @@
                         <td></td>
                     </tr>
 
-                    <tr>
-                        <td><label for="sKustomElementsLocale">{{ translate({ ident: "FCKUSTOM_OSM_LOCALE" }) }}</label></td>
-                        <td><div class="input w356"><input type="text" id="sKustomElementsLocale" name="confstrs[sKustomElementsLocale]" value="{{ confstrs.sKustomElementsLocale|default('')|escape }}" {{ readonly }}></div></td>
-                        <td></td>
-                    </tr>
-
                     {% set selectedMethods = confstrs.sKustomPaymentDisplayInclude|default('')|split(',')|map(method => method|trim) %}
-                    <tr class="bg-grey">
+                    <tr>
                         <td id="sKustomPaymentDisplayInclude-label">{{ translate({ ident: "FCKUSTOM_OSM_PAYMENT_INCLUDE" }) }}</td>
                         <td><div class="input w356">
                             <input type="hidden" name="confstrs[sKustomPaymentDisplayInclude][]" value="" {{ readonly }}>
@@ -60,7 +54,7 @@
                     </tr>
 
                     {% set selectedMethods = confstrs.sKustomPaymentDisplayExclude|default('')|split(',')|map(method => method|trim) %}
-                    <tr>
+                    <tr class="bg-grey">
                         <td id="sKustomPaymentDisplayExclude-label">{{ translate({ ident: "FCKUSTOM_OSM_PAYMENT_EXCLUDE" }) }}</td>
                         <td><div class="input w356">
                             <input type="hidden" name="confstrs[sKustomPaymentDisplayExclude][]" value="" {{ readonly }}>
@@ -84,7 +78,7 @@
                     </tr>
 
                     {% set selectedMethods = confstrs.sKustomDeliveryDisplayInclude|default('')|split(',')|map(method => method|trim) %}
-                    <tr class="bg-grey">
+                    <tr>
                         <td id="sKustomDeliveryDisplayInclude-label">{{ translate({ ident: "FCKUSTOM_OSM_DELIVERY_INCLUDE" }) }}</td>
                         <td><div class="input w356">
                             <input type="hidden" name="confstrs[sKustomDeliveryDisplayInclude][]" value="" {{ readonly }}>
@@ -108,7 +102,7 @@
                     </tr>
 
                     {% set selectedMethods = confstrs.sKustomDeliveryDisplayExclude|default('')|split(',')|map(method => method|trim) %}
-                    <tr>
+                    <tr class="bg-grey">
                         <td id="sKustomDeliveryDisplayExclude-label">{{ translate({ ident: "FCKUSTOM_OSM_DELIVERY_EXCLUDE" }) }}</td>
                         <td><div class="input w356">
                             <input type="hidden" name="confstrs[sKustomDeliveryDisplayExclude][]" value="" {{ readonly }}>
@@ -131,7 +125,7 @@
                         </td>
                     </tr>
 
-                    <tr class="bg-grey">
+                    <tr>
                         <td><label for="blKustomPaymentDisplayProduct">{{ translate({ ident: "FCKUSTOM_OSM_PAYMENT_PRODUCT" }) }}</label></td>
                         <td>
                             <div class="input w356">
@@ -147,7 +141,7 @@
                         <td></td>
                     </tr>
 
-                    <tr>
+                    <tr class="bg-grey">
                         <td><label for="blKustomPaymentDisplayBasket">{{ translate({ ident: "FCKUSTOM_OSM_PAYMENT_BASKET" }) }}</label></td>
                         <td>
                             <div class="input w356">
@@ -163,7 +157,7 @@
                         <td></td>
                     </tr>
 
-                    <tr class="bg-grey">
+                    <tr>
                         <td><label for="blKustomDeliveryDisplayProduct">{{ translate({ ident: "FCKUSTOM_OSM_DELIVERY_PRODUCT" }) }}</label></td>
                         <td>
                             <div class="input w356">
@@ -179,7 +173,7 @@
                         <td></td>
                     </tr>
 
-                    <tr>
+                    <tr class="bg-grey">
                         <td><label for="blKustomDeliveryDisplayBasket">{{ translate({ ident: "FCKUSTOM_OSM_DELIVERY_BASKET" }) }}</label></td>
                         <td>
                             <div class="input w356">

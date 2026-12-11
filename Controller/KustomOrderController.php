@@ -165,10 +165,14 @@ class KustomOrderController extends KustomOrderController_parent
             }
 
             $this->initUser();
-            /** @var KustomUserUpdater $userUpdater */
-            $userUpdater = oxNew(KustomUserUpdater::class);
-            $paymentId = Registry::getRequest()->getRequestParameter("payment_id");
-            $userUpdater->updateUserObject($this->_oUser, $this->_aOrderData, $paymentId);
+            // Express orders already updated the user in KustomExpressButtonsController::prepareOrder(). Updating it
+            // again would overwrite a logged-in user's email and log them out if that email belongs to another user.
+            if (!$this->getKustomExpressReviewOrderId()) {
+                /** @var KustomUserUpdater $userUpdater */
+                $userUpdater = oxNew(KustomUserUpdater::class);
+                $paymentId = Registry::getRequest()->getRequestParameter("payment_id");
+                $userUpdater->updateUserObject($this->_oUser, $this->_aOrderData, $paymentId);
+            }
         }
     }
 
@@ -230,7 +234,7 @@ class KustomOrderController extends KustomOrderController_parent
         $paymentId   = $oBasket->getPaymentId();
         $sCountryISO = Registry::getSession()->getVariable('sCountryISO');
 
-        if (!($paymentId === 'kustom_checkout' || $this->isKustomExternalPaymentMethod($paymentId, $sCountryISO))) {
+        if (!(KustomPaymentHelper::isKustomPayment($paymentId) || $this->isKustomExternalPaymentMethod($paymentId, $sCountryISO))) {
             return false;
         }
 
@@ -540,7 +544,7 @@ class KustomOrderController extends KustomOrderController_parent
                 $oEmail->sendForgotPwdEmail($this->_oUser->oxuser__oxusername->value);
             }
 
-            Registry::getSession()->setVariable('paymentid', 'kustom_checkout');
+            Registry::getSession()->setVariable('paymentid', $oBasket->getPaymentId() ?: 'kustom_checkout');
         }
 
         return $iSuccess;
@@ -912,7 +916,7 @@ class KustomOrderController extends KustomOrderController_parent
      */
     public function render()
     {
-        if (Registry::getSession()->getVariable('paymentid') === "kustom_checkout") {
+        if (KustomPaymentHelper::isKustomPayment(Registry::getSession()->getVariable('paymentid')) && !$this->getKustomExpressReviewOrderId()) {
             Registry::getSession()->deleteVariable('paymentid');
             Registry::getUtils()->redirect(
                 Registry::getConfig()->getShopSecureHomeUrl() . "cl=basket", false
@@ -929,6 +933,19 @@ class KustomOrderController extends KustomOrderController_parent
         }
 
         return $template;
+    }
+
+    /**
+     * Kustom order ID of an authorised Express checkout order that waits for the customer's final review.
+     *
+     * @return string|null
+     */
+    public function getKustomExpressReviewOrderId()
+    {
+        $oSession = Registry::getSession();
+        $orderId = $oSession->getVariable('kustom_express_review');
+
+        return $orderId && $orderId === $oSession->getVariable('kustom_checkout_order_id') ? $orderId : null;
     }
 
     /**

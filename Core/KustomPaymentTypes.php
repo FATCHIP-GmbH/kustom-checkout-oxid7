@@ -15,6 +15,13 @@ class KustomPaymentTypes extends KustomClientBase
     const KUSTOM_PAYMENT_CHECKOUT_ID = 'kustom_checkout';
 
     /**
+     * Oxid value of Kustom Express checkout payment
+     *
+     * @var string
+     */
+    const KUSTOM_PAYMENT_EXPRESS_ID = 'kustom_express';
+
+    /**
      * @throws \OxidEsales\Eshop\Core\Exception\DatabaseConnectionException
      * @throws \OxidEsales\Eshop\Core\Exception\DatabaseErrorException
      * @return array

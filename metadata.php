@@ -5,6 +5,7 @@ use Fatchip\FcKustom\Core\KustomConsts;
 use Fatchip\FcKustom\Model\KustomPayment;
 use OxidSolutionCatalysts\PayPal\Controller\ProxyController;
 use Fatchip\FcKustom\Controller\KustomDeviceEligibilityController;
+use Fatchip\FcKustom\Controller\KustomExpressButtonsController;
 use Fatchip\FcKustom\Component\KustomBasketComponent;
 use Fatchip\FcKustom\Component\KustomUserComponent;
 use Fatchip\FcKustom\Controller\Admin\KustomConfiguration;
@@ -19,6 +20,7 @@ use Fatchip\FcKustom\Controller\Admin\KustomOrderMain;
 use Fatchip\FcKustom\Controller\Admin\KustomOrderOverview;
 use Fatchip\FcKustom\Controller\Admin\KustomOrders;
 use Fatchip\FcKustom\Controller\Admin\KustomOnSiteMessaging;
+use Fatchip\FcKustom\Controller\Admin\KustomExpressCheckout;
 use Fatchip\FcKustom\Controller\Admin\KustomPaymentMain;
 use Fatchip\FcKustom\Controller\Admin\KustomShipping;
 use Fatchip\FcKustom\Controller\Admin\KustomStart;
@@ -34,6 +36,7 @@ use Fatchip\FcKustom\Controller\KustomOrderController;
 use Fatchip\FcKustom\Controller\KustomThankYouController;
 use Fatchip\FcKustom\Controller\KustomValidationController;
 use Fatchip\FcKustom\Controller\KustomNewsletterController;
+use Fatchip\FcKustom\Controller\KustomShippingServiceController;
 use Fatchip\FcKustom\Controller\KustomViewConfig;
 use Fatchip\FcKustom\Core\Config;
 use Fatchip\FcKustom\Model\KustomAddress;
@@ -99,14 +102,17 @@ $aModule = array(
         'KustomOrders'                  => KustomOrders::class,
         'KustomShipping'                => KustomShipping::class,
         'KustomOnSiteMessaging'         => KustomOnSiteMessaging::class,
+        'KustomExpressCheckout'         => KustomExpressCheckout::class,
         // controllers
         'KustomExpress'                 => KustomExpressController::class,
         'KustomAjax'                    => KustomAjaxController::class,
         'KustomEpmDispatcher'           => KustomEpmDispatcher::class,
         'KustomAcknowledge'             => KustomAcknowledgeController::class,
         'KustomValidate'                => KustomValidationController::class,
+        'KustomShippingService'         => KustomShippingServiceController::class,
         'KustomAuthCallbackEndpoint'    => KustomAuthCallbackEndpoint::class,
         'KustomDeviceEligibility'       => KustomDeviceEligibilityController::class,
+        'KustomExpressButtons'          => KustomExpressButtonsController::class,
     ),
     'extend'      => array(
         // models
@@ -148,11 +154,12 @@ $aModule = array(
         //HiddenSettings
         ['name' => 'sKustomMerchantId', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomPassword', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomTmsIdentifier', 'type' => 'str', 'value' => ''],
+        ['name' => 'sKustomTmsKey', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomDefaultCountry', 'type' => 'str', 'value' => 'DE'],
         ['name' => 'sKustomStripPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomMessagingScript', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomElementsSnippet', 'type' => 'str', 'value' => ''],
-        ['name' => 'sKustomElementsLocale', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomPaymentDisplayInclude', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomPaymentDisplayExclude', 'type' => 'str', 'value' => ''],
         ['name' => 'sKustomDeliveryDisplayInclude', 'type' => 'str', 'value' => ''],
@@ -161,6 +168,9 @@ $aModule = array(
         ['name' => 'blKustomPaymentDisplayBasket', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomDeliveryDisplayProduct', 'type' => 'bool', 'value' => false],
         ['name' => 'blKustomDeliveryDisplayBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutProduct', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutBasket', 'type' => 'bool', 'value' => false],
+        ['name' => 'blKustomExpressCheckoutMiniBasket', 'type' => 'bool', 'value' => false],
         ['name' => 'sKustomBannerPromotion', 'type' => 'str', 'value' => ''],
         ['name' => 'kp_order_id', 'type' => 'str', 'value' => ''],
         ['name' => 'aarrKustomCreds', 'type' => 'aarr', 'value' => []],

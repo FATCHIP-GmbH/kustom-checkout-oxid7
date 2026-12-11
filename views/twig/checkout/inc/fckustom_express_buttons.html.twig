@@ -1,0 +1,82 @@
+{% set express = oViewConf.getKustomExpressConfig(page) %}
+{% if express %}
+    {% set expressId = 'kustom-express-' ~ page|lower %}
+    {{ style({ include: oViewConf.getModuleUrl('fckustom', 'out/src/css/fckustom_style.css') }) }}
+    <div class="kustom-express">
+        <kustom-express-buttons
+            id="{{ expressId }}"
+            locale="{{ express.locale|e('html_attr') }}"
+            data-fckustom-express="{{ {
+                page: page,
+                currency: express.currency,
+                orderLines: express.orderLines,
+                stoken: express.stoken,
+                sid: express.sid,
+                productId: express.productId,
+                createOrderUrl: express.createOrderUrl
+            }|json_encode|e('html_attr') }}"></kustom-express-buttons>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            if (!window.fcKustomInitExpress) {
+                window.fcKustomInitExpress = function (el) {
+                    if (!el || el.fcKustomInitialized || !window.kustomElements) {
+                        return;
+                    }
+
+                    var config = JSON.parse(el.getAttribute('data-fckustom-express'));
+                    el.fcKustomInitialized = true;
+                    window.kustomElements('express.initialize', '#' + el.id, {
+                        currency: config.currency,
+                        shippingAddressRequired: true,
+                        orderLines: config.orderLines,
+                        createOrder: function (resolve, reject) {
+                            var body = new URLSearchParams();
+                            body.append('page', config.page);
+                            body.append('stoken', config.stoken);
+                            body.append('force_sid', config.sid);
+                            if (config.productId) {
+                                body.append('anid', config.productId);
+                                body.append('am', document.querySelector('#amountToBasket')?.value ?? '1');
+                            }
+                            fetch(config.createOrderUrl, {
+                                method: 'POST',
+                                credentials: 'same-origin',
+                                body: body
+                            })
+                                .then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+                                .then(function (order) { resolve({ orderId: order.order_id }); })
+                                .catch(reject);
+                        },
+                        onConfirm: function (result) {
+                            window.location.href = result.redirectUrl;
+                        },
+                        onError: function (error) {
+                            if (error.code === 'NO_EXPRESS_METHODS') {
+                                var button = document.getElementById(el.id);
+                                if (button && button.parentNode) {
+                                    button.parentNode.style.display = 'none';
+                                }
+                            }
+                            console.error(error.code, error.message);
+                        }
+                    });
+                };
+
+                window.fcKustomInitAllExpress = function () {
+                    document.querySelectorAll('kustom-express-buttons[data-fckustom-express]')
+                        .forEach(window.fcKustomInitExpress);
+                };
+            }
+
+            if (!window.fcKustomBasketLoadedListenerRegistered) {
+                window.addEventListener('basketLoaded', function () {
+                    window.fcKustomInitAllExpress();
+                });
+                window.fcKustomBasketLoadedListenerRegistered = true;
+            }
+
+            window.fcKustomInitAllExpress();
+        })();
+    </script>
+{% endif %}

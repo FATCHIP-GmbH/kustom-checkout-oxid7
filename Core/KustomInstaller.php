@@ -126,6 +126,8 @@ final class KustomInstaller
             'str'    => array(
                 'sKustomMerchantId'             => '',
                 'sKustomPassword'               => '',
+                'sKustomTmsIdentifier'          => '',
+                'sKustomTmsKey'                 => '',
                 'sKustomDefaultCountry'         => 'DE',
                 'iKustomActiveCheckbox'         => KustomConsts::EXTRA_CHECKBOX_NONE,
                 'iKustomValidation'             => KustomConsts::NO_VALIDATION,
