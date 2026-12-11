@@ -15,14 +15,50 @@
     <div class="main-container">
         {% include "@fckustom/admin/fckustom_header.html.twig" with {title: "FCKUSTOM_EXPRESS_TITLE"|translate, desc: "FCKUSTOM_EXPRESS_DESC"|translate} %}
         <hr>
+        {% set shippingPortalUrl = confbools.blIsKustomTestMode|default(false) ? 'https://portal.playground.kustom.co/apps/shipping' : 'https://portal.kustom.co/apps/shipping' %}
         {% set elementsPortalUrl = confbools.blIsKustomTestMode|default(false) ? 'https://portal.playground.kustom.co/apps/elements' : 'https://portal.kustom.co/apps/elements' %}
-        <p>{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_BEFORE" }) }} <a class="cl-ku" href="{{ elementsPortalUrl }}" target="_blank" rel="noopener noreferrer">{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_LINK" }) }}</a> {{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_AFTER" }) }}</p>
 
         <form name="myedit" id="myedit" method="post" action="{{ oViewConf.getSelfLink()|raw }}">
             {{ oViewConf.getHiddenSid()|raw }}
             <input type="hidden" name="cl" value="KustomExpressCheckout">
             <input type="hidden" name="fnc" value="save">
                 <table class="kustom-conf-table fix1">
+                    <tr class="dark">
+                        <td colspan="3"><h3>{{ translate({ ident: "FCKUSTOM_TMS_SHIPPING_SECTION" }) }}</h3></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">{{ translate({ ident: "FCKUSTOM_TMS_GUIDANCE_BEFORE" }) }} <a class="cl-ku" href="{{ shippingPortalUrl }}" target="_blank" rel="noopener noreferrer">{{ translate({ ident: "FCKUSTOM_TMS_GUIDANCE_LINK" }) }}</a>{{ translate({ ident: "FCKUSTOM_TMS_GUIDANCE_AFTER" }) }}</td>
+                    </tr>
+                    <tr class="bg-grey">
+                        <td colspan="3">
+                            <ol>
+                                <li>{{ translate({ ident: "FCKUSTOM_TMS_STEP_1" }) }}</li>
+                                <li>{{ translate({ ident: "FCKUSTOM_TMS_STEP_2" }) }}</li>
+                                <li>{{ translate({ ident: "FCKUSTOM_TMS_STEP_3" }) }}</li>
+                            </ol>
+                        </td>
+                    </tr>
+                    <tr class="bg-grey">
+                        <td><label for="KustomTmsBaseUrl">{{ translate({ ident: "FCKUSTOM_TMS_BASE_URL" }) }}</label></td>
+                        <td><div class="input w356"><input id="KustomTmsBaseUrl" type="text" value="{{ KustomTmsBaseUrl }}" readonly></div></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td><label for="sKustomTmsIdentifier">{{ translate({ ident: "FCKUSTOM_TMS_IDENTIFIER" }) }}</label></td>
+                        <td><div class="input w356"><input id="sKustomTmsIdentifier" type="text" name="confstrs[sKustomTmsIdentifier]" value="{{ confstrs.sKustomTmsIdentifier|default('') }}" {{ readonly }}></div></td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-grey">
+                        <td><label for="sKustomTmsKey">{{ translate({ ident: "FCKUSTOM_TMS_KEY" }) }}</label></td>
+                        <td><div class="input w356"><input id="sKustomTmsKey" type="password" name="confstrs[sKustomTmsKey]" value="{{ confstrs.sKustomTmsKey|default('') }}" autocomplete="new-password" {{ readonly }}></div></td>
+                        <td></td>
+                    </tr>
+                    <tr class="dark">
+                        <td colspan="3"><h3>{{ translate({ ident: "FCKUSTOM_EXPRESS_BUTTONS_SECTION" }) }}</h3></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_BEFORE" }) }} <a class="cl-ku" href="{{ elementsPortalUrl }}" target="_blank" rel="noopener noreferrer">{{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_LINK" }) }}</a> {{ translate({ ident: "FCKUSTOM_OSM_GUIDANCE_AFTER" }) }}</td>
+                    </tr>
                     <tr class="bg-grey">
                         <td><label for="sKustomElementsSnippet">{{ translate({ ident: "FCKUSTOM_OSM_SNIPPET" }) }}</label></td>
                         <td><div class="input w356"><textarea id="sKustomElementsSnippet" name="confstrs[sKustomElementsSnippet]" rows="6" style="width: 100%; box-sizing: border-box; border: 1px solid #000000; border-radius: 4px;" {{ readonly }}>{{ confstrs.sKustomElementsSnippet|default('')|escape }}</textarea></div></td>
@@ -77,24 +113,6 @@
                         <td></td>
                     </tr>
 
-                    <tr class="dark">
-                        <td colspan="3"><h3>{{ translate({ ident: "FCKUSTOM_TMS_SHIPPING_SECTION" }) }}</h3></td>
-                    </tr>
-                    <tr class="bg-grey">
-                        <td><label for="KustomTmsBaseUrl">{{ translate({ ident: "FCKUSTOM_TMS_BASE_URL" }) }}</label></td>
-                        <td><div class="input w356"><input id="KustomTmsBaseUrl" type="text" value="{{ KustomTmsBaseUrl }}" readonly></div></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td><label for="sKustomTmsIdentifier">{{ translate({ ident: "FCKUSTOM_TMS_IDENTIFIER" }) }}</label></td>
-                        <td><div class="input w356"><input id="sKustomTmsIdentifier" type="text" name="confstrs[sKustomTmsIdentifier]" value="{{ confstrs.sKustomTmsIdentifier|default('') }}" {{ readonly }}></div></td>
-                        <td></td>
-                    </tr>
-                    <tr class="bg-grey">
-                        <td><label for="sKustomTmsKey">{{ translate({ ident: "FCKUSTOM_TMS_KEY" }) }}</label></td>
-                        <td><div class="input w356"><input id="sKustomTmsKey" type="password" name="confstrs[sKustomTmsKey]" value="{{ confstrs.sKustomTmsKey|default('') }}" autocomplete="new-password" {{ readonly }}></div></td>
-                        <td></td>
-                    </tr>
                     <tr class="bg-grey">
                         <td class="center" colspan="3">
                             <input type="submit" name="save" class="btn-save" id="form-save-button" value="{{ translate({ ident: "GENERAL_SAVE" }) }}" {{ readonly }}>
