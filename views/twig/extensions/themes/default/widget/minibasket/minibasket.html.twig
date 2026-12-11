@@ -3,6 +3,7 @@
 {% block widget_minibasket %}
     {% if not oViewConf.isActiveControllerKustomExpress() %}
         {{ parent() }}
+        {% include '@fckustom/checkout/inc/fckustom_express_buttons.html.twig' with {page: 'MiniBasket'} %}
         {% if _prefix == 'modal' %}
             <script type="text/javascript">
                 var button = '<a class="btn btn-primary submitButton largeButton" ' +

@@ -34,6 +34,12 @@ composer install
 ## Update ##
 For update instructions, please check the documentation.
 
+## On-Site Messaging ##
+
+Register your storefront domains under Elements in the Kustom Portal, then copy the complete Elements snippet for your merchant and environment into **On-Site Messaging** in the module's admin menu. Enter a locale such as `en-SE` and enable the payment and/or delivery displays on the product and basket pages as desired. Optional include and exclude lists contain comma-separated, case-sensitive method identifiers. Delivery displays require Shipping Assistant on the merchant account. See the [Kustom Elements documentation](https://docs.kustom.co/checkout/surfaces/elements-overview/) for details.
+
+The snippet is executable code and should only be supplied by a trusted administrator. The displays are disabled by default.
+
 ## Testing ##
 
 The tests are configured to work with OXIDs [docker-eshop-sdk-recipes](https://github.com/OXID-eSales/docker-eshop-sdk-recipes).

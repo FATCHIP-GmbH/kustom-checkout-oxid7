@@ -376,7 +376,7 @@ class KustomOrder extends BaseModel
         $oPayList    = Registry::get(PaymentList::class);
         $paymentList = $oPayList->getPaymentList($shippingId, $basketPrice, $this->_oUser);
 
-        return count($paymentList) && in_array('kustom_checkout', array_keys($paymentList));
+        return count($paymentList) && count(array_intersect([KustomPaymentTypes::KUSTOM_PAYMENT_CHECKOUT_ID, KustomPaymentTypes::KUSTOM_PAYMENT_EXPRESS_ID], array_keys($paymentList)));
     }
 
     /**

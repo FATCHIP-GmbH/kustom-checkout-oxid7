@@ -4,3 +4,9 @@
     {{ parent() }}
 
 {% endblock %}
+
+{% block details_productmain_productlinksselector %}
+    {{ parent() }}
+    {% include '@fckustom/checkout/inc/fckustom_express_buttons.html.twig' with {page: 'Product'} %}
+    {% include '@fckustom/checkout/inc/fckustom_elements.html.twig' with {page: 'Product'} %}
+{% endblock %}

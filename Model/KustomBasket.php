@@ -146,6 +146,41 @@ class KustomBasket extends KustomBasket_parent
     }
 
     /**
+     * Get the Kustom Express checkout order lines including the shipping cost
+     * Add the Express shipping option selected in the Kustom wallet to the basket order lines.
+     *
+     * @param string $orderId
+     * @param string $shippingName
+     * @return array
+     */
+    public function getKustomExpressOrderLines($orderId, $shippingName)
+    {
+        $orderLines = $this->getKustomOrderLines();
+        $shipping = Registry::getSession()->getVariable('kustom_express_shipping');
+
+        if (is_array($shipping) && ($shipping['order_id'] ?? null) === $orderId) {
+            $amount = (int) $shipping['amount'];
+            $taxRate = (int) $shipping['tax_rate'];
+            $taxAmount = (int) ($amount - round($amount / ($taxRate / 10000 + 1)));
+            $shippingLine = [
+                'type' => 'shipping_fee',
+                'reference' => 'SRV_DELIVERY',
+                'name' => $shippingName !== '' ? $shippingName : 'Shipping',
+                'quantity' => 1,
+                'unit_price' => $amount,
+                'tax_rate' => $taxRate,
+                'total_amount' => $amount,
+                'total_tax_amount' => $taxAmount,
+            ];
+            $orderLines['order_lines'][] = $shippingLine;
+            $orderLines['order_amount'] += $amount;
+            $orderLines['order_tax_amount'] += $taxAmount;
+        }
+
+        return $orderLines;
+    }
+
+    /**
      * Active user getter
      *
      * @return User
@@ -227,9 +262,42 @@ class KustomBasket extends KustomBasket_parent
 
             $this->kustomOrderLines[] = $this->getKustomPaymentDelivery($oDelivery, $oOrder, $oDeliverySet);
         }
+        $this->_addPaymentCost($oOrder, $iLang);
         $this->_addDiscountsAsProducts($oOrder, $iLang);
         $this->_addGiftWrappingCost($iLang);
         $this->_addGiftCardProducts($iLang);
+    }
+
+    /**
+     * Add OXID payment costs as a surcharge.
+     *
+     * @param Order|null $oOrder
+     * @param null $iLang
+     * @return void
+     */
+    protected function _addPaymentCost($oOrder = null, $iLang = null)
+    {
+        /** @var Price|null $paymentCost */
+        $paymentCost = $oOrder ? $oOrder->getOrderPaymentPrice() : $this->getCosts('oxpayment');
+        if (!$paymentCost || !$paymentCost->getBruttoPrice()) {
+            return;
+        }
+
+        $unitPrice = KustomUtils::parseFloatAsInt($paymentCost->getBruttoPrice() * 100);
+        $taxRate = KustomUtils::parseFloatAsInt($paymentCost->getVat() * 100);
+        $this->kustomOrderLines[] = [
+            'type' => 'surcharge',
+            'reference' => 'SRV_PAYMENT',
+            'name' => html_entity_decode(Registry::getLang()->translateString('FCKUSTOM_SURCHARGE_TITLE', $iLang), ENT_QUOTES),
+            'quantity' => 1,
+            'total_amount' => $unitPrice,
+            'total_discount_amount' => 0,
+            'total_tax_amount' => KustomUtils::parseFloatAsInt(
+                $unitPrice - round($unitPrice / ($taxRate / 10000 + 1), 0)
+            ),
+            'unit_price' => $unitPrice,
+            'tax_rate' => $taxRate,
+        ];
     }
 
     /**
@@ -495,6 +563,30 @@ class KustomBasket extends KustomBasket_parent
         return $aItem;
     }
 
+
+    /**
+     * Uses the shipping fee calculated by Kustom (Shipping Assistant) for Express checkout orders,
+     * so the shop order matches the amount authorised in the wallet.
+     *
+     * @return Price
+     */
+    protected function calcDeliveryCost()
+    {
+        $session = Registry::getSession();
+        $expressShipping = $session->getVariable('kustom_express_shipping');
+        if (
+            is_array($expressShipping)
+            && ($expressShipping['order_id'] ?? null) === $session->getVariable('kustom_checkout_order_id')
+        ) {
+            $oPrice = oxNew(Price::class);
+            $oPrice->setBruttoPriceMode();
+            $oPrice->setPrice($expressShipping['amount'] / 100, $expressShipping['tax_rate'] / 100);
+
+            return $oPrice;
+        }
+
+        return parent::calcDeliveryCost();
+    }
 
     /**
      * Original OXID method calcDeliveryCost

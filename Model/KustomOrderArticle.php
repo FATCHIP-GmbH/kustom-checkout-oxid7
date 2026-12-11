@@ -1,12 +1,10 @@
 <?php
 
-
 namespace Fatchip\FcKustom\Model;
 
-
 use Fatchip\FcKustom\Core\KustomUtils;
-use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Field;
+use OxidEsales\Eshop\Core\Registry;
 
 class KustomOrderArticle extends KustomOrderArticle_parent
 {
@@ -39,7 +37,8 @@ class KustomOrderArticle extends KustomOrderArticle_parent
      */
     public function fcKustom_setTitle($index, $iOrderLang = '')
     {
-        $name                           = KustomUtils::getShopConfVar('sKustomAnonymizedProductTitle_' . $this->getLangTag($iOrderLang));
+        $name = KustomUtils::getShopConfVar('aarrKustomAnonymizedProductTitle')['sKustomAnonymizedProductTitle_' . $this->getLangTag($iOrderLang)] ?? '';
+
         $this->oxorderarticles__fckustom_title = new Field(html_entity_decode("$name $index", ENT_QUOTES));
     }
 

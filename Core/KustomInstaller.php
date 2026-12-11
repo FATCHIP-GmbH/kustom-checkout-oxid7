@@ -126,14 +126,12 @@ final class KustomInstaller
             'str'    => array(
                 'sKustomMerchantId'             => '',
                 'sKustomPassword'               => '',
+                'sKustomTmsIdentifier'          => '',
+                'sKustomTmsKey'                 => '',
                 'sKustomDefaultCountry'         => 'DE',
                 'iKustomActiveCheckbox'         => KustomConsts::EXTRA_CHECKBOX_NONE,
                 'iKustomValidation'             => KustomConsts::NO_VALIDATION,
                 'sKustomAnonymizedProductTitle' => 'anonymized product',
-
-                // Multilang Data
-                'sKustomAnonymizedProductTitle_EN'  => 'Product name',
-                'sKustomAnonymizedProductTitle_DE'  => 'Produktname',
 
                 'sKustomB2Option'      => 'B2C',
                 'sKustomKCOMethod'     => 'oxidstandard',
@@ -151,7 +149,9 @@ final class KustomInstaller
                     phone_mandatory => 0',
                 'aarrKustomShippingMap' => '',
                 'aKustomDesign' => '',
-                'aKustomDesignKP' => ''
+                'aKustomDesignKP' => '',
+                'aarrKustomAnonymizedProductTitle' => 'sKustomAnonymizedProductTitle_EN => Productname
+                    sKustomAnonymizedProductTitle_DE => Produktname',
             ),
             'select' => array(),
         );

@@ -23,6 +23,40 @@ use Fatchip\FcKustom\Tests\Unit\ModuleUnitTestCase;
  */
 class KustomViewConfigTest extends ModuleUnitTestCase
 {
+    public function testKustomElementsRequireSnippetAndValidLocale()
+    {
+        $viewConfig = oxNew(ViewConfig::class);
+        $this->setModuleConfVar('sKustomElementsSnippet', '');
+        $this->setModuleConfVar('sKustomElementsLocale', 'en-SE');
+        $this->assertSame([], $viewConfig->getKustomElementsConfig('Product'));
+
+        $this->setModuleConfVar('sKustomElementsSnippet', '<script></script>');
+        $this->setModuleConfVar('sKustomElementsLocale', 'invalid');
+        $this->assertSame([], $viewConfig->getKustomElementsConfig('Basket'));
+        $this->assertSame([], $viewConfig->getKustomElementsConfig('Other'));
+    }
+
+    public function testKustomElementsUsePageSpecificSettings()
+    {
+        $this->setModuleConfVar('sKustomElementsSnippet', '<script></script>');
+        $this->setModuleConfVar('sKustomElementsLocale', 'en-SE');
+        $this->setModuleConfVar('blKustomPaymentDisplayProduct', true, 'bool');
+        $this->setModuleConfVar('blKustomPaymentDisplayBasket', false, 'bool');
+        $this->setModuleConfVar('blKustomDeliveryDisplayProduct', false, 'bool');
+        $this->setModuleConfVar('blKustomDeliveryDisplayBasket', true, 'bool');
+        $this->setModuleConfVar('sKustomPaymentDisplayInclude', 'applepay');
+        $viewConfig = oxNew(ViewConfig::class);
+
+        $product = $viewConfig->getKustomElementsConfig('Product');
+        $basket = $viewConfig->getKustomElementsConfig('Basket');
+        $this->assertTrue($product['payment']);
+        $this->assertFalse($product['delivery']);
+        $this->assertFalse($basket['payment']);
+        $this->assertTrue($basket['delivery']);
+        $this->assertSame('applepay', $product['paymentInclude']);
+        $this->assertSame('en-SE', $basket['locale']);
+    }
+
     public function isKarnaExternalPaymentDataProvider()
     {
         return [
