@@ -160,6 +160,9 @@ class KustomExpressButtonsController extends FrontendController
             $oBasket->setBasketUser($oUser);
             $oBasket->setPayment(KustomPaymentHelper::KUSTOM_PAYMENT_EXPRESS_ID);
             $oBasket->onUpdate();
+            $oBasket->calculateBasket(true);
+            $oBasket->applyOxidVatToKustomExpressShipping($orderId);
+            $oBasket->onUpdate();
 
             // Make sure the OXID basket still matches the Kustom order lines, update if necessary
             // This might be required e.g. if the customer is suddenly getting VAT-free pricing

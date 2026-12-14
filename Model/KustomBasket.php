@@ -181,6 +181,37 @@ class KustomBasket extends KustomBasket_parent
     }
 
     /**
+     * Recalculates the Express shipping fee using OXID's delivery VAT calculation for the active basket user.
+     *
+     * @param string $orderId
+     */
+    public function applyOxidVatToKustomExpressShipping($orderId)
+    {
+        $session = Registry::getSession();
+        $shipping = $session->getVariable('kustom_express_shipping');
+        if (!is_array($shipping) || ($shipping['order_id'] ?? null) !== $orderId) {
+            return;
+        }
+
+        $amount = (int)($shipping['amount'] ?? 0) / 100;
+        $taxRate = (int)($shipping['tax_rate'] ?? 0);
+        $nettoMode = (bool)Registry::getConfig()->getConfigParam('blDeliveryVatOnTop');
+        if ($nettoMode) {
+            $amount /= 1 + ($taxRate / 10000);
+        }
+
+        $vat = $this->getAdditionalServicesVatPercent();
+        $price = oxNew(Price::class);
+        $price->setNettoMode($nettoMode);
+        $price->setVat($vat);
+        $price->add($amount);
+
+        $shipping['amount'] = KustomUtils::parseFloatAsInt($price->getBruttoPrice() * 100);
+        $shipping['tax_rate'] = KustomUtils::parseFloatAsInt($vat * 100);
+        $session->setVariable('kustom_express_shipping', $shipping);
+    }
+
+    /**
      * Active user getter
      *
      * @return User
