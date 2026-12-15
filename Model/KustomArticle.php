@@ -87,8 +87,7 @@ class KustomArticle extends KustomArticle_parent
                 $lang = strtoupper(Registry::getLang()->getLanguageAbbr());
             }
 
-            $name = KustomUtils::getShopConfVar('sKustomAnonymizedProductTitle_' . $lang);
-
+            $name = KustomUtils::getShopConfVar('aarrKustomAnonymizedProductTitle')['sKustomAnonymizedProductTitle_' . $lang] ?? null;
             return html_entity_decode("$name $counter", ENT_QUOTES);
         }
 

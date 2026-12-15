@@ -18,6 +18,13 @@ use OxidEsales\Eshop\Core\Request;
  */
 class KustomAcknowledgeController extends FrontendController
 {
+    /**
+     * Number of seconds after which a Kustom order is considered expired (no corresponding OXID order), leading to their cancellation.
+     *
+     * See https://docs.kustom.co/checkout/integrate/confirmation-and-push for details on when Kustom sends push notifications.
+     */
+    const ORDER_EXPIRY_TIME = 4 * 60 * 60; // 4 hours
+
     protected $aOrder;
 
     /**
@@ -46,6 +53,9 @@ class KustomAcknowledgeController extends FrontendController
             $countryISO = KustomUtils::getCountryISO($oOrder->oxorder__oxbillcountryid->value);
             if ($oOrder->isLoaded()) {
                 $this->getKustomClient($countryISO)->acknowledgeOrder($orderId);
+            } else if ($this->isOrderExpired($orderId)) {
+                KustomUtils::log('info', "Kustom order $orderId expired, cancelling order");
+                $this->getKustomClient($countryISO)->cancelOrder($orderId);
             }
         } catch (StandardException $e) {
             KustomUtils::logException($e);
@@ -77,6 +87,26 @@ class KustomAcknowledgeController extends FrontendController
     protected function registerKustomAckRequest($orderId)
     {
         KustomUtils::registerKustomAckRequest($orderId);
+    }
+
+    /**
+     * Check if customer has exceeded the timeout to finish the order
+     *
+     * @return bool
+     */
+    protected function isOrderExpired($orderId)
+    {
+        $firstAck = KustomUtils::getFirstKustomAckTime($orderId);
+        if ($firstAck === null) {
+            return false;
+        }
+
+        $firstAckTimestamp = strtotime($firstAck);
+        if ($firstAckTimestamp === false) {
+            return false;
+        }
+
+        return (time() - $firstAckTimestamp) > self::ORDER_EXPIRY_TIME;
     }
 
     /**

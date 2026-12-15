@@ -93,7 +93,7 @@ class KustomOrder extends KustomOrder_parent
      */
     public function isKCO()
     {
-        return $this->oxorder__oxpaymenttype->value === KustomPayment::KUSTOM_PAYMENT_CHECKOUT_ID;
+        return KustomPaymentHelper::isKustomPayment($this->oxorder__oxpaymenttype->value);
     }
 
     /**
@@ -274,7 +274,7 @@ class KustomOrder extends KustomOrder_parent
             ':oxid' => $oxid
         ];
         $existingPaymentId = $masterDb->getOne('select OXPAYMENTID from oxorder where oxid = :oxid', $params);
-        if (!empty($existingPaymentId) && $existingPaymentId !== 'kustom_checkout') {
+        if (!empty($existingPaymentId) && !KustomPaymentHelper::isKustomPayment($existingPaymentId)) {
             return true;
         }
 

@@ -43,7 +43,7 @@ abstract class KustomClientBase extends Base
 
     /**
      * @param null $sCountryISO
-     * @return KustomClientBase
+     * @return self
      */
     static function getInstance($sCountryISO = null)
     {

@@ -1,7 +1,7 @@
 {% extends "email/html/order_cust.html.twig" %}
 
 {% block email_html_order_cust_paymentinfo_top %}
-    {% if payment.oxuserpayments__oxpaymentsid.value is same as("kustom_checkout") %}
+    {% if payment.oxuserpayments__oxpaymentsid.value in ["kustom_checkout", "kustom_express"] %}
         <h3 class="underline">{{ translate({ ident: "PAYMENT_METHOD" }) }}</h3>
         <br>
         <br>

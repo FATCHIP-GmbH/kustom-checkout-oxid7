@@ -39,6 +39,18 @@ class KustomCheckoutClient extends KustomClientBase
     }
 
     /**
+     * Creates Kustom Order
+     * Saves Kustom order_id to the session and keeps Kustom response in aOrder property
+     * what allows us access html_snippet later
+     * @param string $requestBody in json format
+     * @return mixed
+     */
+    public function createOrder($requestBody)
+    {
+        return $this->postOrder($requestBody);
+    }
+
+    /**
      * Creates or Updates existing Kustom Order
      * Saves Kustom order_id to the session and keeps Kustom response in aOrder property
      * what allows us access html_snippet later
@@ -89,7 +101,7 @@ class KustomCheckoutClient extends KustomClientBase
         $this->aOrder = $this->handleResponse($oResponse, __CLASS__, __FUNCTION__);
 
         Registry::getSession()->setVariable('kustom_checkout_order_id', $this->aOrder['order_id']);
-        Registry::getSession()->setVariable('kustom_checkout_user_email', $this->aOrder['billing_address']['email']);
+        Registry::getSession()->setVariable('kustom_checkout_user_email', $this->aOrder['billing_address']['email'] ?? null);
 
         return $this->aOrder;
     }

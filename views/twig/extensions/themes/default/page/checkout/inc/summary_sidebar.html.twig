@@ -1,0 +1,11 @@
+{% extends "page/checkout/inc/summary_sidebar.html.twig" %}
+
+{% block basket_btn_next_bottom %}
+    {{ parent() }}
+    {% if btn and oViewConf.getActiveClassName() == 'basket' %}
+        {% include '@fckustom/checkout/inc/fckustom_express_buttons.html.twig' with {page: 'Basket'} %}
+        <div class="kustom-elements-basket">
+            {% include '@fckustom/checkout/inc/fckustom_elements.html.twig' with {page: 'Basket'} %}
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layout/base.html.twig" %}
+
+{% block head_css %}
+    {{ parent() }}
+    {% set productElements = oViewConf.getKustomElementsConfig('Product') %}
+    {% set basketElements = oViewConf.getKustomElementsConfig('Basket') %}
+    {% if productElements.payment or productElements.delivery or basketElements.payment or basketElements.delivery %}
+        {{ productElements.snippet|raw }}
+    {% endif %}
+{% endblock %}

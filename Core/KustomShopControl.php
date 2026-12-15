@@ -26,20 +26,37 @@ class KustomShopControl extends KustomShopControl_parent
     }
     protected function executeAction($view, $functionName)
     {
-        //logout User and Reset Session if user is Fake-User and if he leaves checkout during external payment
+        //logout User and Reset Session if user is Fake-User and if he leaves checkout during external or Express payment
         $viewClassName = Registry::getConfig()->getTopActiveView()->getClassKey();
+        $session = Registry::getSession();
         if (
-            Registry::getSession()->getVariable("blNeedLogout") &&
-            !Registry::getSession()->getVariable("kustomLoggedInNaturally") &&
-            $viewClassName != 'KustomExpress' &&
-            $viewClassName != 'order' &&
-            $viewClassName != 'thankyou' &&
-            $viewClassName != 'ajaxpay' &&
-            $viewClassName != 'oscpaypalproxy' &&
-            $viewClassName != 'makaira_connect_endpoint'
+            $session->getVariable("blNeedLogout") &&
+            !$session->getVariable("kustomLoggedInNaturally") &&
+            !$this->isCheckoutController($viewClassName)
         ) {
             KustomUtils::fullyResetKustomSession();
         }
+
+        if ($session->getVariable('kustom_express_review') && !$this->isCheckoutController($viewClassName)) {
+            $session->deleteVariable('kustom_express_review');
+            $session->deleteVariable('kustom_express_shipping');
+            KustomUtils::fullyResetKustomSession();
+        }
+
         parent::executeAction($view, $functionName);
+    }
+
+    protected function isCheckoutController(string $viewClassName): bool
+    {
+        return in_array($viewClassName, [
+            'KustomExpress',
+            'KustomExpressButtons',
+            'order',
+            'thankyou',
+            'ajaxpay',
+            'oscpaypalproxy',
+            'makaira_connect_endpoint',
+            'content',
+        ], true);
     }
 }

@@ -421,6 +421,11 @@ class KustomUtils
         );
     }
 
+    public static function getFirstKustomAckTime($orderId)
+    {
+        $sql = 'SELECT MIN(klreceived) FROM `fckustom_ack` WHERE fckustom_orderid = ?';
+        return DatabaseProvider::getDb()->getOne($sql, array($orderId));
+    }
 
     public static function addAuthToken($sessionId, $authtoken)
     {

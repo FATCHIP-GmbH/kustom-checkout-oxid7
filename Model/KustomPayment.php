@@ -23,6 +23,13 @@ class KustomPayment extends KustomPayment_parent
      */
     const KUSTOM_PAYMENT_CHECKOUT_ID = 'kustom_checkout';
 
+    /**
+     * Oxid value of Kustom Express checkout payment
+     *
+     * @var string
+     */
+    const KUSTOM_PAYMENT_EXPRESS_ID = 'kustom_express';
+
     public static function getKustomPaymentsId()
     {
         return self::KUSTOM_PAYMENT_CHECKOUT_ID;
@@ -38,7 +45,7 @@ class KustomPayment extends KustomPayment_parent
      */
     public static function isKustomPayment($paymentId)
     {
-        return $paymentId === self::KUSTOM_PAYMENT_CHECKOUT_ID;
+        return in_array($paymentId, [self::KUSTOM_PAYMENT_CHECKOUT_ID, self::KUSTOM_PAYMENT_EXPRESS_ID], true);
     }
 
 }

@@ -236,3 +236,17 @@ button.nextStep {
 .half-width button.nextStep {
     margin-bottom: 10px;
 }
+
+.kustom-elements {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.kustom-express {
+    margin-top: 0.5rem;
+}
+
+.kustom-elements-basket {
+    margin-top: 0.5rem;
+}

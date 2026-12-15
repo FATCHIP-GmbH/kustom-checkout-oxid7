@@ -336,12 +336,10 @@
                                                             {% endfor %}
                                                         </ul>
                                                         <input type="hidden" name="editlanguage" id="editlanguage"
-                                                               class="saveinnewlanginput"
-                                                               value="{{ editlanguage }}">
+                                                               class="saveinnewlanginput" value="{{ editlanguage }}">
                                                     </div>
                                                 </div>
                                             </div>
-
                                         </td>
                                         <td></td>
                                     </tr>
@@ -351,7 +349,7 @@
                                             <div class="input">
                                                 {% set confVarName = "sKustomAnonymizedProductTitle_"|cat(lang_tag) %}
                                                 <input id="anonymized-value" type="text" class="" data-default-value=""
-                                                       name="confaarrs[aarrKustomAnonymizedProductTitle][{{ confVarName }}]"
+                                                       name="confstrs[{{ confVarName }}]"
                                                        value="{% if confaarrs.aarrKustomAnonymizedProductTitle[confVarName] != "" %}{{ confaarrs.aarrKustomAnonymizedProductTitle[confVarName] }}{% endif %}">
                                             </div>
                                         </td>
@@ -424,6 +422,25 @@
                             </div>
                         </td>
                     </tr>
+                    <tr>
+                        <td class="conf-label-2">{{ translate({ ident: "GENERAL_LANGUAGE" }) }}</td>
+                        <td>
+                            <div class="input">
+                                <div class="selector" id="langSelector2">
+                                    <div class="selector__menu">
+                                        <ul class="selector__choices">
+                                            {% for lang, olang in languages %}
+                                                <li class="selector__item{% if lang == editlanguage %}--selected{% endif %}">
+                                                    <a href="#" data-value="{{ lang }}">{{ olang.name }}</a>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td></td>
+                    </tr>
                     {% include "@fckustom/admin/fckustom_lang_spec_conf.html.twig" %}
                     <tr>
                         <td class="center" colspan="3">
@@ -436,5 +453,5 @@
     </div>
 </div>
 <div style="height: 80px"></div>
-<script src="{{ oViewConf.getModuleUrl('fckustom', 'out/admin/src/js/fckustom_admin_lib.js') }}"></script>
-<script src="{{ oViewConf.getModuleUrl('fckustom', 'out/admin/src/js/fckustom_admin_general.js') }}"></script>
+<script src="{{ oViewConf.getModuleUrl('fckustom', 'out/admin/src/js/fckustom_admin_lib.js') }}?v=2"></script>
+<script src="{{ oViewConf.getModuleUrl('fckustom', 'out/admin/src/js/fckustom_admin_general.js') }}?v=2"></script>

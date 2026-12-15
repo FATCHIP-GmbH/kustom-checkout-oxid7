@@ -297,10 +297,17 @@ class KustomBaseConfig extends ShopConfiguration
     protected function getMultiLangData()
     {
         $output = array();
+        $confaarrs = $this->getViewDataElement('confaarrs') ?: array();
 
         foreach ($this->MLVars as $fieldName) {
-            foreach ($this->getViewDataElement('confstrs') as $name => $value) {
-                if (str_starts_with($name, $fieldName)) {
+            $settingName = 'aarr' . substr($fieldName, 1, -1);
+            $localizedSettings = $confaarrs[$settingName] ?? $confaarrs;
+            if (!is_array($localizedSettings)) {
+                continue;
+            }
+
+            foreach ($localizedSettings as $name => $value) {
+                if (is_string($name) && str_starts_with($name, $fieldName)) {
                     $output['confstrs[' . $name . ']'] = $value;
                 }
             }

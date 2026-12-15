@@ -4,8 +4,8 @@
 namespace Fatchip\FcKustom\Model;
 
 
-use OxidEsales\Eshop\Core\DatabaseProvider;
 use Fatchip\FcKustom\Core\KustomConsts;
+use Fatchip\FcKustom\Core\KustomPaymentTypes;
 use OxidEsales\Eshop\Core\TableViewNameGenerator;
 
 class KustomCountryList extends KustomCountryList_parent
@@ -19,19 +19,35 @@ class KustomCountryList extends KustomCountryList_parent
      */
     public function loadActiveKustomCheckoutCountries($iLang = null, $filterKcoList = true)
     {
+        $this->loadActiveCountriesForKustomPayment(KustomPaymentTypes::KUSTOM_PAYMENT_CHECKOUT_ID, $iLang, $filterKcoList);
+    }
+
+    /**
+     * Selects active countries assigned to Kustom Express, or all active countries if none match.
+     *
+     * @param integer $iLang language
+     * @param bool $filterKcoList
+     */
+    public function loadActiveKustomExpressCountries($iLang = null, $filterKcoList = true)
+    {
+        $this->loadActiveCountriesForKustomPayment(KustomPaymentTypes::KUSTOM_PAYMENT_EXPRESS_ID, $iLang, $filterKcoList);
+    }
+
+    protected function loadActiveCountriesForKustomPayment($paymentId, $iLang, $filterKcoList)
+    {
         $sViewName = $this->getCountryViewName($iLang);
         $sSelect   = "SELECT {$sViewName}.oxid, {$sViewName}.oxtitle, {$sViewName}.oxisoalpha2 FROM {$sViewName}
                       JOIN oxobject2payment 
                       ON oxobject2payment.oxobjectid = {$sViewName}.oxid
-                      WHERE oxobject2payment.oxpaymentid = 'kustom_checkout'
+                      WHERE oxobject2payment.oxpaymentid = ?
                       AND oxobject2payment.oxtype = 'oxcountry'
                       AND {$sViewName}.oxactive=1";
-        $params = [];
+        $params = [$paymentId];
 
         if($filterKcoList === true) {
             $sSelect.= " AND {$sViewName}.oxisoalpha2 IN (";
             foreach (oxNew(KustomConsts::class)->getKustomGlobalCountries() as $iso) {
-                if (!empty($params)) {
+                if (count($params) > 1) {
                     $sSelect .= ',';
                 }
                 $sSelect .= '?';

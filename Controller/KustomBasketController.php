@@ -4,6 +4,7 @@
 namespace Fatchip\FcKustom\Controller;
 
 
+use Fatchip\FcKustom\Model\KustomPaymentHelper;
 use OxidEsales\Eshop\Core\Registry as oxRegistry;
 use OxidEsales\Eshop\Core\Request;
 use OxidEsales\Eshop\Core\UtilsView;
@@ -28,7 +29,7 @@ class KustomBasketController extends KustomBasketController_parent
         $oSession = oxRegistry::getSession();
         $oBasket = $oSession->getBasket();
         $kustomInvalid = oxRegistry::get(Request::class)->getRequestEscapedParameter('kustomInvalid');
-        if($oBasket->getPaymentId() === 'kustom_checkout' && $kustomInvalid){
+        if(KustomPaymentHelper::isKustomPayment($oBasket->getPaymentId()) && $kustomInvalid){
             $this->displayKustomValidationErrors();
         }
 

@@ -1,0 +1,20 @@
+{% set elements = oViewConf.getKustomElementsConfig(page) %}
+{% if elements.payment or elements.delivery %}
+    {{ style({ include: oViewConf.getModuleUrl('fckustom', 'out/src/css/fckustom_style.css') }) }}
+    <div class="kustom-elements">
+        {% if elements.payment %}
+            <kustom-payment-method-display locale="{{ elements.locale|e('html_attr') }}"
+                    {% if elements.paymentInclude %} include="{{ elements.paymentInclude|e('html_attr') }}"{% endif %}
+                    {% if elements.paymentExclude %} exclude="{{ elements.paymentExclude|e('html_attr') }}"{% endif %}
+            >
+            </kustom-payment-method-display>
+        {% endif %}
+        {% if elements.delivery %}
+            <kustom-delivery-method-display locale="{{ elements.locale|e('html_attr') }}"
+                    {% if elements.deliveryInclude %} include="{{ elements.deliveryInclude|e('html_attr') }}"{% endif %}
+                    {% if elements.deliveryExclude %} exclude="{{ elements.deliveryExclude|e('html_attr') }}"{% endif %}
+            >
+            </kustom-delivery-method-display>
+        {% endif %}
+    </div>
+{% endif %}
