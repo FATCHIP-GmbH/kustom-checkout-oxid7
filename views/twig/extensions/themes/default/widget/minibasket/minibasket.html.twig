@@ -3,7 +3,6 @@
 {% block widget_minibasket %}
     {% if not oViewConf.isActiveControllerKustomExpress() %}
         {{ parent() }}
-        {% include '@fckustom/checkout/inc/fckustom_express_buttons.html.twig' with {page: 'MiniBasket'} %}
         {% if _prefix == 'modal' %}
             <script type="text/javascript">
                 var button = '<a class="btn btn-primary submitButton largeButton" ' +
@@ -18,4 +17,9 @@
             {{ script({ add: '$("p.functions .btn-primary").attr("href", url);', dynamic: __oxid_include_dynamic }) }}
         {% endif %}
     {% endif %}
+{% endblock %}
+
+{% block widget_minibasket_modal_footer %}
+    {{ parent() }}
+    {% include '@fckustom/checkout/inc/fckustom_express_buttons.html.twig' with {page: 'MiniBasket'} %}
 {% endblock %}
