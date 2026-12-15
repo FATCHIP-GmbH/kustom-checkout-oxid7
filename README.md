@@ -6,7 +6,7 @@ Kustom Checkout Module for the OXID eShop
 ### Title: Kustom Checkout Module for the OXID eShop
 ### Owner: Kustom AB, https://www.kustom.co/
 ### Prefix: fckustom
-### Version: 1.1.6
+### Version: 1.2.0
 ### Link: https://www.kustom.co/checkout
 ### Mail: support@fatchip.de
 

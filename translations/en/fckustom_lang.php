@@ -90,6 +90,7 @@ $aLang = array(
     'FCKUSTOM_AUTHPAYMENTMETHOD_jcb'                   => 'Credit Card',
     'FCKUSTOM_AUTHPAYMENTMETHOD_union_pay'             => 'Credit Card',
     'FCKUSTOM_AUTHPAYMENTMETHOD_pay_by_bank'           => 'Pay by Bank',
+    'FCKUSTOM_AUTHPAYMENTMETHOD_paypal'                => 'PayPal',
     'FCKUSTOM_AUTHPAYMENTMETHOD_other'                 => 'Kustom Checkout',
 
     'FCKUSTOM_ANONYMIZED_PRODUCT'                  => 'Anonymized product title:',

@@ -1,3 +1,6 @@
+### 1.2.0
+* add Kustom elements and express buttons
+
 ### 1.1.6
 * fix mangling of capture failed error message
 
