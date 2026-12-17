@@ -89,14 +89,6 @@ class KustomOrder extends KustomOrder_parent
     }
 
     /**
-     * @return bool
-     */
-    public function isKCO()
-    {
-        return KustomPaymentHelper::isKustomPayment($this->oxorder__oxpaymenttype->value);
-    }
-
-    /**
      * Check if order is Kustom order
      *
      * @return boolean
