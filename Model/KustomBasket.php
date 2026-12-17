@@ -522,7 +522,7 @@ class KustomBasket extends KustomBasket_parent
             'tax_rate'              => $tax_rate,
         );
 
-        if ($oOrder && $oOrder->isKCO()) {
+        if ($oOrder && $oOrder->isKustomOrder()) {
             $aItem['reference'] = $oOrder->getFieldData('oxdeltype');
         }
 
