@@ -50,20 +50,20 @@ class KustomOrder extends KustomOrder_parent
     protected function setNumber()
     {
         if ($blUpdate = parent::setNumber()) {
-            if ($this->isKCO()) {
+            if ($this->isKustomOrder()) {
                 $session = Registry::getSession();
                 $kustom_id = $session->getVariable('kustom_checkout_order_id');
                 $this->oxorder__fckustom_orderid = new Field($kustom_id, Field::T_RAW);
                 $this->saveMerchantIdAndServerMode();
                 $this->save();
-            }
 
-            try {
-                $sCountryISO = KustomUtils::getCountryISO($this->getFieldData('oxbillcountryid'));
-                $client = KustomOrderManagementClient::getInstance($sCountryISO); // @codeCoverageIgnore
-                $client->sendOxidOrderNr($this->oxorder__oxordernr->value, $kustom_id);
-            } catch (KustomClientException $e) {
-                KustomUtils::logException($e);
+                try {
+                    $sCountryISO = KustomUtils::getCountryISO($this->getFieldData('oxbillcountryid'));
+                    $client = KustomOrderManagementClient::getInstance($sCountryISO); // @codeCoverageIgnore
+                    $client->sendOxidOrderNr($this->oxorder__oxordernr->value, $kustom_id);
+                } catch (KustomClientException $e) {
+                    KustomUtils::logException($e);
+                }
             }
         }
         return $blUpdate;
